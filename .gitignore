@@ -1,0 +1,9 @@
+node_modules/
+data/
+.DS_Store
+Thumbs.db
+*.log
+.claude/
+tools/
+# private checklist for the talk with the owners
+OWNER-QUESTIONS.md

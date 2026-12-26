@@ -1,0 +1,25 @@
+{
+  "name": "cafe-boithokkhana",
+  "version": "1.0.0",
+  "description": "Cafe Boithok-Khana — QR table ordering & restaurant management system: guest phones, waiter floor, kitchen display and manager dashboard in one zero-dependency web app.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "share": "tools\\cloudflared.exe tunnel --no-autoupdate --url http://localhost:3000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "restaurant",
+    "cafe",
+    "qr-menu",
+    "table-ordering",
+    "kitchen-display",
+    "pos",
+    "kolkata"
+  ],
+  "license": "MIT"
+}

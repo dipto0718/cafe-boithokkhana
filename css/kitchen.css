@@ -1,0 +1,302 @@
+/* ═══════════════════════════════════════════════════════════
+   Kitchen: cook login · recipe cards · prep list · staff page
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Login ─────────────────────────────────────────── */
+.kds-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 0%, #3a1a12, #120e0d 70%);
+}
+.kl-card {
+  width: min(420px, 100%);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 22px;
+  border-radius: 28px;
+  background: #1f1815;
+  border: 1px solid #3a2e28;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+  animation: riseIn 0.5s var(--spring);
+}
+.kl-card .wordmark {
+  font-size: 2.2rem;
+}
+.kl-card h1 {
+  color: #fff;
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+}
+.kl-sub {
+  color: #b9a99c;
+  margin: 0 0 6px;
+}
+.kl-cooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.kl-cook {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 10px;
+  border-radius: 20px;
+  border: 1px solid #3a2e28;
+  background: #2a201c;
+  color: #fff;
+  transition: transform 0.25s var(--spring), border-color 0.2s;
+}
+.kl-cook:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+}
+.kl-av {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, #ffd35a, var(--gold));
+  flex-shrink: 0;
+}
+.kl-dots {
+  display: flex;
+  gap: 14px;
+  margin: 6px 0 10px;
+}
+.kl-dots span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #6f625a;
+  transition: all 0.2s var(--spring);
+}
+.kl-dots span.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: scale(1.15);
+}
+.kl-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 12px;
+}
+.kl-pad button {
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid #3a2e28;
+  background: #2a201c;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  transition: transform 0.15s var(--spring), background 0.15s;
+}
+.kl-pad button:active {
+  transform: scale(0.92);
+  background: #3a2e28;
+}
+.kl-pad button[data-key='ok'] {
+  background: var(--green);
+  border-color: var(--green);
+}
+.kl-msg {
+  min-height: 1.3em;
+  margin: 4px 0 0;
+  color: #ff8a8a;
+  font-weight: 700;
+}
+
+/* ── Board additions ───────────────────────────────── */
+.k-cook {
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.t-who {
+  padding: 6px 14px 0;
+  font-size: 0.8rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+.ticket li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ticket li .t-line {
+  flex: 1;
+  cursor: pointer;
+}
+.recipe-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #3a2e28;
+  background: #2a201c;
+  font-size: 1rem;
+  transition: transform 0.2s var(--spring), border-color 0.2s;
+}
+.recipe-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--gold);
+}
+
+/* ── Dark recipe / prep sheets ─────────────────────── */
+.k-sheet {
+  background: #1a1411 !important;
+  color: #f6eee6;
+}
+.k-sheet h2,
+.k-sheet h3,
+.k-sheet h4 {
+  color: #fff;
+}
+.k-sheet h3 {
+  font-family: var(--font);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  margin: 16px 0 8px;
+}
+.k-sheet h4 {
+  font-family: var(--font);
+  font-size: 0.8rem;
+  color: #b9a99c;
+  margin: 10px 0 6px;
+}
+.k-sheet .icon-btn {
+  background: #2a201c;
+  border-color: #3a2e28;
+  color: #fff;
+}
+.k-dim {
+  color: #9d8e83;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.rc-qty {
+  color: var(--gold);
+}
+.rc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.rc-note {
+  background: #3b1a14;
+  color: #ffb4a8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+}
+.rc-allergy {
+  color: #ffcf7a;
+  font-size: 0.85rem;
+}
+.rc-ing {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.rc-ing li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #241b17;
+  border: 1px solid #33271f;
+}
+.rc-ing li b {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.rc-ing li .k-dim {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+}
+.rc-ing li.short {
+  border-color: var(--red);
+  background: #3b1a14;
+}
+.rc-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.rc-steps li::marker {
+  color: var(--gold);
+  font-weight: 800;
+}
+.rc-per,
+.rc-card {
+  margin-top: 10px;
+  border: 1px solid #33271f;
+  border-radius: 14px;
+  background: #1f1815;
+}
+.rc-per summary,
+.rc-card summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+}
+.rc-per summary::-webkit-details-marker,
+.rc-card summary::-webkit-details-marker {
+  display: none;
+}
+.rc-per > :not(summary),
+.rc-card .rc-body {
+  padding: 0 14px 14px;
+}
+.rc-card[open] summary {
+  border-bottom: 1px solid #33271f;
+  margin-bottom: 8px;
+}
+
+/* ── Manager: kitchen staff ────────────────────────── */
+.cook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+.cook-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Manager login — same keypad, café-red background */
+.mgr-login {
+  background: radial-gradient(circle at 50% 0%, #e02442, #8e0b20 55%, #3a0610);
+}
+.mgr-login .kl-card {
+  background: rgb(26 12 10 / 0.86);
+  backdrop-filter: blur(8px);
+}
+
+/* Waiter login — gold-mustard background */
+.wtr-login {
+  background: radial-gradient(circle at 50% 0%, #ffd35a, #c98a07 55%, #4a2a05);
+}
+.wtr-login .kl-card {
+  background: rgb(26 14 6 / 0.88);
+  backdrop-filter: blur(8px);
+}

@@ -1,0 +1,776 @@
+/* ═══════════════════════════════════════════════════════════
+   Flavour worlds — the guest-side look.
+   Every dish paints its own screen: --fv (background) and --fv-hi
+   (accent) come from js/art.js. Big condensed words, italic dish
+   names, a product in the middle and bits floating around it.
+   ═══════════════════════════════════════════════════════════ */
+
+/* registered so the hero can fade from one dish colour to the next */
+@property --fv {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8e0b20;
+}
+@property --fv-hi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffd65a;
+}
+:root {
+  --cond: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --glow: radial-gradient(circle at var(--gx, 50%) var(--gy, 34%), rgb(255 255 255 / 0.2), transparent 58%), linear-gradient(180deg, transparent 45%, rgb(0 0 0 / 0.24));
+}
+
+/* ── Type ──────────────────────────────────────────── */
+.fv-h {
+  font-family: var(--cond);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 1.02;
+  font-size: 1.75rem;
+  color: var(--ink);
+  margin: 26px 0 12px;
+}
+.fv-h i {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.72em;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  line-height: 1.25;
+  color: var(--red);
+}
+.fv-h.flush {
+  margin: 0;
+}
+.fv-h.sm {
+  font-size: 1.35rem;
+}
+.fv-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.fv-punch {
+  font-family: var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  color: var(--fv-hi);
+}
+.fv-price {
+  font-family: var(--cond);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+/* ── Artwork ───────────────────────────────────────── */
+.fv-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.fv-ghost {
+  font-family: var(--cond);
+  fill: #fff;
+  opacity: 0.13;
+}
+.fv-tile {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: var(--glow), var(--fv);
+  overflow: hidden;
+}
+.fv-tile svg,
+.fv-tile img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+.fv-floats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fv-floats svg {
+  position: absolute;
+  opacity: 0.92;
+  rotate: var(--r);
+  animation: fvDrift 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.9s);
+}
+.fv-floats svg:nth-child(3n) {
+  filter: blur(1.4px);
+  opacity: 0.7;
+}
+@keyframes fvDrift {
+  50% {
+    transform: translateY(-11px) rotate(14deg);
+  }
+}
+
+/* ── Spotlight hero ────────────────────────────────── */
+.fv-spot {
+  position: relative;
+  margin: -34px -16px 14px;
+  padding: 52px 18px 16px;
+  color: #fff;
+  background: var(--glow), var(--fv);
+  --gx: 74%;
+  --gy: 42%;
+  transition: --fv 0.8s var(--ease), --fv-hi 0.8s var(--ease);
+  overflow: hidden;
+}
+.fv-spot[hidden] {
+  display: none;
+}
+.fv-spot-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  width: 100%;
+  height: 210px;
+}
+.fv-slide {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: center;
+  min-height: 232px;
+  cursor: pointer;
+}
+.fv-copy > * {
+  animation: fvRise 0.6s var(--ease) both;
+  animation-delay: calc(var(--d, 0) * 70ms + 0.12s);
+}
+.fv-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.95;
+}
+.fv-copy .fv-name {
+  font-size: clamp(1.6rem, 8vw, 2.3rem);
+  margin: 6px 0 8px;
+}
+.fv-copy .fv-punch {
+  font-size: 0.95rem;
+}
+.fv-buy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.fv-buy .fv-price {
+  font-size: 1.9rem;
+}
+.fv-pic {
+  position: relative;
+}
+.fv-pic .fv-art {
+  animation: fvLand 0.75s var(--spring) both;
+}
+.fv-pic .fv-prod {
+  animation: fvBob 5s ease-in-out infinite 0.8s;
+}
+.fv-pic .fv-splash {
+  transform-origin: 50% 90%;
+  animation: fvSplash 0.6s var(--spring) both 0.3s;
+}
+@keyframes fvRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes fvLand {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(9deg) scale(0.86);
+  }
+}
+@keyframes fvSplash {
+  from {
+    opacity: 0;
+    transform: scale(0.5, 0.2);
+  }
+}
+@keyframes fvBob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.fv-pill {
+  border: 0;
+  border-radius: 99px;
+  background: var(--fv-hi);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 11px 18px;
+  min-height: 44px;
+  transition: transform 0.2s var(--spring), --fv-hi 0.8s var(--ease);
+}
+.fv-pill:active {
+  transform: scale(0.94);
+}
+.fv-picks {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.fv-picks button {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+}
+.fv-picks span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.2);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22);
+  transition: background 0.3s, box-shadow 0.3s, transform 0.3s var(--spring);
+}
+.fv-picks svg {
+  width: 26px;
+  height: 28px;
+}
+.fv-picks .on span {
+  background: rgb(255 255 255 / 0.24);
+  box-shadow: inset 0 0 0 2px var(--fv-hi);
+  transform: scale(1.1);
+}
+
+/* ── Running strip ─────────────────────────────────── */
+.fv-strip {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--gold);
+  margin: 0 -16px;
+  padding: 9px 0;
+  font-family: var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+}
+.fv-spot:not([hidden]) + .fv-strip {
+  margin-top: -14px;
+}
+.fv-strip div {
+  display: inline-block;
+  animation: marquee 30s linear infinite;
+}
+.fv-strip span {
+  margin: 0 14px;
+}
+
+/* ── Menu cards ────────────────────────────────────── */
+.fv-cat {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 30px 0 4px;
+}
+.fv-cat .fv-h {
+  margin: 0;
+  font-size: 2rem;
+  text-wrap: balance;
+}
+.fv-cat .bn {
+  font-family: var(--bn);
+  font-size: 1.25rem;
+  color: var(--red);
+  white-space: nowrap;
+}
+.fv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.fv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+  border-radius: 24px;
+  color: #fff;
+  background: var(--glow), var(--fv);
+  overflow: hidden;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 290px;
+  animation: cardIn 0.5s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+  transition: transform 0.25s var(--ease);
+}
+.settled .fv-card {
+  animation: none;
+}
+.fv-card:active {
+  transform: scale(0.975);
+}
+.fv-card .fv-prod {
+  transform-origin: 50% 90%;
+  transition: transform 0.45s var(--spring);
+}
+@media (hover: hover) {
+  .fv-card:hover .fv-prod {
+    transform: translateY(-5px) scale(1.04);
+  }
+}
+.fv-card.off {
+  filter: grayscale(0.85);
+}
+.fv-card.off .fv-art {
+  opacity: 0.55;
+}
+.fv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  position: relative;
+  z-index: 1;
+}
+.fv-veg {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: #fff;
+}
+.fv-veg .veg-dot {
+  margin: 0;
+}
+.fv-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.28);
+}
+.fv-card .fv-art {
+  margin: -8px 0 4px;
+}
+.fv-card .fv-name {
+  font-size: 1.14rem;
+}
+.fv-desc {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  margin-top: 5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fv-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.fv-foot .fv-price {
+  font-size: 1.5rem;
+}
+.fv-foot small {
+  display: block;
+  font: 600 0.68rem/1 var(--font);
+  margin-bottom: 6px;
+}
+.fv-plus {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fv-hi);
+  color: var(--ink);
+  transition: transform 0.25s var(--spring);
+}
+.fv-plus:active {
+  transform: scale(0.86) rotate(90deg);
+}
+.fv-card .stepper {
+  background: var(--fv-hi);
+  color: var(--ink);
+  border-radius: 99px;
+}
+.fv-card .stepper button {
+  width: 34px;
+  height: 42px;
+}
+/* an odd last card stretches across instead of leaving a hole */
+.fv-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  column-gap: 14px;
+  contain-intrinsic-size: auto 190px;
+}
+.fv-card:last-child:nth-child(odd) .fv-top {
+  grid-column: 1 / -1;
+}
+.fv-card:last-child:nth-child(odd) .fv-art {
+  margin: -22px 0 0;
+}
+.fv-card:last-child:nth-child(odd) .fv-body {
+  padding-top: 8px;
+}
+.fv-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Dish sheet: "make it yours" ───────────────────── */
+.side-bottom .sheet.fv-sheet {
+  color: #fff;
+  background: var(--glow), var(--fv);
+  --gy: 200px;
+  padding-inline: 16px;
+}
+.side-bottom .sheet.fv-sheet::before {
+  background: rgb(255 255 255 / 0.4);
+}
+.fv-sheet .fv-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 3;
+  background: rgb(0 0 0 / 0.26);
+  border-color: transparent;
+  color: #fff;
+}
+.fv-stage {
+  position: relative;
+  margin: -6px -16px 0;
+}
+.fv-stage .fv-art {
+  width: min(88%, 330px);
+  margin: 0 auto;
+}
+.fv-intro {
+  text-align: center;
+  padding: 4px 6px 0;
+}
+.fv-intro .fv-name {
+  font-size: clamp(1.8rem, 8.4vw, 2.5rem);
+  margin: 0 0 6px;
+}
+.fv-intro .fv-punch {
+  font-size: 1.1rem;
+}
+.fv-intro p {
+  margin: 10px auto 0;
+  max-width: 40ch;
+  font-size: 0.95rem;
+}
+.fv-intro .fv-price {
+  font-size: 3rem;
+  margin-top: 14px;
+}
+.fv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.fv-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.24);
+}
+.fv-panel {
+  margin-top: 18px;
+  padding: 18px 16px;
+  border-radius: 24px;
+  background: rgb(0 0 0 / 0.27);
+}
+.fv-panel .fv-h {
+  color: #fff;
+  margin: 0 0 4px;
+}
+.fv-sheet .muted,
+.fv-sheet .field > span {
+  color: #fff;
+}
+.fv-sheet .opt {
+  background: rgb(0 0 0 / 0.26);
+  border-color: transparent;
+  color: #fff;
+  min-height: 42px;
+}
+.fv-sheet .opt small {
+  color: inherit;
+}
+.fv-sheet .opt.on,
+.fv-sheet .opt.on small {
+  background: var(--fv-hi);
+  color: var(--ink);
+}
+.fv-sheet .input {
+  background: rgb(0 0 0 / 0.26);
+  border-color: rgb(255 255 255 / 0.28);
+  color: #fff;
+}
+.fv-sheet .input::placeholder {
+  color: rgb(255 255 255 / 0.78);
+}
+.fv-sheet .deal {
+  background: rgb(0 0 0 / 0.26);
+  border-color: var(--fv-hi);
+  color: #fff;
+}
+.fv-sheet .deal .deal-check {
+  border-color: var(--fv-hi);
+}
+.fv-sheet .deal.on {
+  box-shadow: none;
+}
+.fv-sheet .deal.on .deal-check {
+  background: var(--fv-hi);
+}
+.fv-sheet .allergens {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 16px 4px 4px;
+}
+.fv-sheet .add-row {
+  background: none;
+  bottom: -8px;
+  padding: 14px 0 0;
+  align-items: stretch;
+}
+.fv-sheet .add-row .stepper {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 0 4px;
+}
+.fv-sheet .add-row .stepper button {
+  width: 38px;
+  height: 52px;
+}
+.fv-sheet .fv-pill {
+  flex: 1;
+  font-size: 1rem;
+  min-height: 52px;
+  box-shadow: 0 12px 26px -12px rgb(0 0 0 / 0.6);
+}
+
+/* ── Orders: the dish cooks in its own colour ──────── */
+.prep.fv-prep {
+  color: #fff;
+  background: var(--glow), var(--fv);
+  border-radius: 20px;
+  padding: 14px 12px;
+}
+.fv-prep .muted,
+.fv-prep .eta-lbl {
+  color: #fff;
+}
+.fv-prep .eta-bg {
+  stroke: rgb(255 255 255 / 0.24);
+}
+.fv-prep .eta-fg {
+  stroke: var(--fv-hi);
+}
+.fv-prep .eta-time {
+  font-family: var(--cond);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+/* keep the taxi and metro in view above the welcome card */
+.gate-hero {
+  padding-bottom: 122px;
+}
+.gate-hero .kol-strip,
+.gate-hero .skyline {
+  bottom: 50px;
+}
+.fv-pour > span:last-child {
+  animation: fvBob 1.6s ease-in-out infinite;
+}
+.fv-prep .toss svg,
+.fv-prep .food svg {
+  display: block;
+}
+.fv-lines .line-item,
+.fv-line {
+  align-items: center;
+}
+.fv-line > .row {
+  min-width: 0;
+}
+.fv-orders-no {
+  font-family: var(--cond);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+/* ── Cart bar, totals, empty states ────────────────── */
+.g-cartbar .cartbar {
+  border-radius: 99px;
+  padding: 11px 20px 11px 12px;
+}
+.g-cartbar .cb-count {
+  border-radius: 50%;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+}
+.g-cartbar .cb-sum {
+  font-family: var(--cond);
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.guest .sum-row.total,
+.sheet .sum-row.total {
+  font-family: var(--cond);
+  font-weight: 400;
+  font-size: 1.6rem;
+  letter-spacing: 0.01em;
+}
+.fv-empty {
+  text-align: center;
+  padding: 26px 16px;
+}
+.fv-empty .fv-art {
+  width: 220px;
+  margin: 0 auto 10px;
+}
+.fv-empty .fv-ghost {
+  fill: var(--red);
+  opacity: 0.1;
+}
+
+/* ── Welcome / waiting / receipt screens ───────────── */
+.gate-word {
+  position: absolute;
+  inset: 34px 0 auto;
+  width: 100%;
+  height: 190px;
+  pointer-events: none;
+}
+.gate-hero > *:not(.gate-word, .skyline, .kol-strip, .fv-floats) {
+  position: relative;
+}
+.gate-card .fv-h {
+  font-size: 2.1rem;
+}
+.fv-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 16px;
+  padding: 4px 16px 18px;
+  scrollbar-width: none;
+}
+.fv-row::-webkit-scrollbar {
+  display: none;
+}
+.fv-row .fv-card {
+  flex: 0 0 164px;
+  scroll-snap-align: start;
+}
+.fv-row .fv-card:last-child:nth-child(odd) {
+  display: flex;
+}
+.fv-row .fv-card:last-child:nth-child(odd) .fv-art {
+  margin: -8px 0 4px;
+}
+.fv-row .fv-card:last-child:nth-child(odd) .fv-body {
+  padding-top: 0;
+}
+.gate .fv-row .fv-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gate > .fv-h {
+  padding: 0 18px;
+  margin: 26px 0 10px;
+}
+
+/* ── Home page ─────────────────────────────────────── */
+.fv-home {
+  padding: 64px 0 20px;
+}
+.fv-home-head {
+  max-width: 1160px;
+  margin: 0 auto 22px;
+  padding: 0 20px;
+}
+.fv-home-head .fv-h {
+  font-size: clamp(2.8rem, 8vw, 5rem);
+  margin: 0;
+}
+.fv-home .fv-row {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding-inline: 20px;
+  scroll-padding-left: 20px;
+}
+.fv-home .fv-card {
+  flex: 0 0 min(66vw, 252px);
+  border-radius: 30px;
+  padding: 14px 18px 18px;
+  text-decoration: none;
+}
+.fv-home .fv-card .fv-name {
+  font-size: 1.5rem;
+}
+.fv-home .fv-card .fv-punch {
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-floats svg,
+  .fv-strip div,
+  .fv-pic .fv-prod,
+  .fv-pic .fv-art,
+  .fv-pic .fv-splash,
+  .fv-copy > *,
+  .fv-card {
+    animation: none;
+  }
+}
