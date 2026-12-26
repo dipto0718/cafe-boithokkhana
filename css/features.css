@@ -3,147 +3,7 @@
    Real logo · customisation · cooking animations · Kolkata street · music
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Owners as full-body animated characters ───────── */
-.chr {
-  overflow: visible;
-  filter: drop-shadow(0 16px 22px rgb(90 10 20 / 0.28));
-}
-.chr-body {
-  animation: breathe 3.2s ease-in-out infinite;
-}
-.chr-wave {
-  animation: wave 1.6s ease-in-out infinite;
-}
-.chr-head {
-  transform-origin: 100px 108px;
-  animation: nod 3.4s ease-in-out infinite;
-}
-.chr-eyes {
-  transform-origin: 100px 70px;
-  animation: blink 4.2s infinite;
-}
-.chr-hair {
-  transform-origin: 100px 40px;
-  animation: hairSway 4.5s ease-in-out infinite;
-}
-.chr-tuft {
-  transform-origin: 110px 30px;
-  animation: hairSway 3s ease-in-out infinite;
-}
-.chr-pallu {
-  animation: palluSway 3s ease-in-out infinite;
-}
-.chr-cup,
-.chr-plate {
-  transform-origin: 142px 196px;
-  animation: cupBob 2.6s ease-in-out infinite;
-}
-.chr-shadow {
-  transform-origin: 100px 346px;
-  animation: shadowPulse 3.2s ease-in-out infinite;
-}
-.chr-b .chr-wave {
-  animation-delay: 0.5s;
-}
-.chr-b .chr-head {
-  animation-delay: 0.9s;
-}
-.chr-b .chr-eyes {
-  animation-delay: 1.6s;
-}
-/* Promith: flexes, winks, raises an eyebrow */
-.chr-flex {
-  animation: flexPump 2.4s ease-in-out infinite;
-}
-.chr-bicep {
-  transform-origin: 36px 114px;
-  animation: bicepPop 2.4s ease-in-out infinite;
-}
-.chr-spark {
-  animation: sparkFlash 2.4s ease-in-out infinite;
-}
-.chr-wink .shut {
-  opacity: 0;
-  animation: winkShut 3.6s steps(1) infinite;
-}
-.chr-wink .open {
-  animation: winkOpen 3.6s steps(1) infinite;
-}
-.chr-brow {
-  animation: browRaise 3.6s ease-in-out infinite;
-}
-/* Tiyasha: flower in her hair */
-.chr-flower {
-  transform-origin: 134px 52px;
-  animation: flowerSway 4s ease-in-out infinite;
-}
-@keyframes flexPump {
-  0%, 100% { transform: rotate(0); }
-  40% { transform: rotate(-7deg); }
-  55% { transform: rotate(3deg); }
-}
-@keyframes bicepPop {
-  0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.22); }
-}
-@keyframes sparkFlash {
-  0%, 25%, 70%, 100% { opacity: 0; }
-  40%, 55% { opacity: 1; }
-}
-@keyframes winkShut {
-  0%, 60% { opacity: 0; }
-  62%, 78% { opacity: 1; }
-  80%, 100% { opacity: 0; }
-}
-@keyframes winkOpen {
-  0%, 60% { opacity: 1; }
-  62%, 78% { opacity: 0; }
-  80%, 100% { opacity: 1; }
-}
-@keyframes browRaise {
-  0%, 55%, 85%, 100% { transform: translateY(0); }
-  62%, 78% { transform: translateY(-3px); }
-}
-@keyframes flowerSway {
-  0%, 100% { transform: rotate(0); }
-  50% { transform: rotate(12deg); }
-}
-@keyframes hairSway {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(1.6deg);
-  }
-}
-@keyframes palluSway {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(-4deg);
-  }
-}
-@keyframes cupBob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
-}
-@keyframes shadowPulse {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  50% {
-    transform: scaleX(0.94);
-  }
-}
+/* ── Owners on the home page ───────────────────────── */
 .hosts-stage {
   padding-top: 56px;
 }
@@ -151,9 +11,8 @@
   top: 0;
 }
 @media (max-width: 700px) {
-  .hosts-stage .chr {
-    height: 230px;
-    width: auto;
+  .hosts-stage .h3 {
+    height: 240px !important;
   }
 }
 

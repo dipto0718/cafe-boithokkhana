@@ -215,230 +215,69 @@ export function skyline(cls = '') {
   </svg>`;
 }
 
-// Full-body animated characters of the owners (illustrated — no photos).
-// variant 'a' = Promith: muscular & funny — flexes, winks; white dhoti-punjabi, cup of cha.
-// variant 'b' = Tiyasha: pretty, curvy Bengali look in a white laal-paar saree, rosogolla plate.
-// `height` is the rendered height in px.
+// The owners as 3D characters (rendered by tools/render3d/people.py, no photos).
+// Scene 1: dhoti-punjabi and laal-paar saree. Scene 2: Promith the bodybuilder,
+// Tiyasha in jeans, tee and black glasses with her coffee. They change by
+// themselves every few seconds, or when tapped. `height` is in px.
+const HOST_SCENES = {
+  a: ['p-ethnic', 'p-flex', 'p-point', 'p-flex'],
+  b: ['t-saree', 't-cup', 't-sip', 't-cup'],
+};
+const HOST_LABEL = { a: 'in dhoti-punjabi, then flexing like a bodybuilder', b: 'in a white and red saree, then in jeans sipping coffee' };
+let hostClock = 0;
 export function hostAvatar(host = {}, height = 260) {
-  const variant = host.variant === 'b' ? 'b' : 'a';
-  const uid = variant + Math.random().toString(36).slice(2, 7);
-  const w = Math.round((height * 200) / 360);
-  const label = esc(host.name || 'Host');
-  const body = variant === 'b' ? tiyasha(uid) : promith(uid);
-  return `<svg class="chr chr-${variant}" width="${w}" height="${height}" viewBox="0 0 200 360" role="img" aria-label="${label} waving hello">
-    <defs>
-      <radialGradient id="glow-${uid}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    </defs>
-    <ellipse cx="100" cy="120" rx="92" ry="110" fill="url(#glow-${uid})"/>
-    <ellipse class="chr-shadow" cx="100" cy="346" rx="58" ry="8" fill="rgba(0,0,0,.22)"/>
-    ${body}
-  </svg>`;
+  const v = host.variant === 'b' ? 'b' : 'a';
+  if (!hostClock) hostClock = setInterval(() => document.hidden || document.querySelectorAll('.h3').forEach((el, i) => setTimeout(changeHost, i % 2 ? 900 : 0, el)), 4200);
+  const imgs = [...new Set(HOST_SCENES[v])].map((k, i) => `<img class="${i ? '' : 'on'}" data-k="${k}" src="assets/people/${k}.webp" alt="" draggable="false">`).join('');
+  return `<span class="h3" data-v="${v}" data-at="0" style="height:${height}px" role="img" aria-label="${esc(host.name || 'Host')} ${HOST_LABEL[v]}">${imgs}</span>`;
 }
+document.addEventListener('click', (e) => {
+  const el = e.target.closest?.('.h3');
+  if (el) changeHost(el);
+});
 
-// Eyes with white, iris and a catch-light (shared by both characters).
-function eye(cx, cy, { iris = '#3A2416', lid = '#1A120E', kohl = false, lashes = false, size = 1 } = {}) {
-  const w = 6 * size;
-  const h = 5.5 * size;
-  return `<path d="M${cx - w} ${cy} Q${cx} ${cy - h} ${cx + w} ${cy} Q${cx} ${cy + 4 * size} ${cx - w} ${cy} Z" fill="#fff"/>
-    <circle cx="${cx}" cy="${cy - 0.2}" r="${2.9 * size}" fill="${iris}"/><circle cx="${cx}" cy="${cy - 0.2}" r="${1.3 * size}" fill="#120A06"/>
-    <circle cx="${cx + 1}" cy="${cy - 1.3}" r="${0.95 * size}" fill="#fff"/>
-    <path d="M${cx - w - 0.5} ${cy} Q${cx} ${cy - h - 1} ${cx + w + 0.5} ${cy}${kohl ? ` l2.8 -1.8` : ''}" stroke="${lid}" stroke-width="${kohl ? 2.4 : 1.8}" fill="none" stroke-linecap="round"/>
-    ${kohl ? `<path d="M${cx - w + 1} ${cy + 1.6} Q${cx} ${cy + 4.6 * size} ${cx + w} ${cy + 1}" stroke="${lid}" stroke-width="1.1" fill="none" opacity=".8"/>` : ''}
-    ${lashes ? `<path d="M${cx + w - 1} ${cy - 2.4} l2.2 -2.4 M${cx + w - 3.4} ${cy - 3.8} l1.4 -2.8 M${cx + w - 6} ${cy - 4.6} l.6 -2.8" stroke="${lid}" stroke-width="1.1" stroke-linecap="round"/>` : ''}`;
-}
-
-// Promith — muscular V-shaped build, funny & cheerful: flexes his bicep, winks,
-// raises an eyebrow, big grin. Thick wavy swept-back hair, full groomed beard.
-// Same dress code: white dhoti-punjabi (sleeves rolled), kolhapuri sandals, cup of cha.
-function promith(uid) {
-  const skin = '#C88C64';
-  const shade = '#A86E4B';
-  const hair = '#17100C';
-  const sheen = '#3B2A21';
-  const kurta = '#FFFDF6';
-  const line = '#E4D7C0';
-  return `
-    <g class="chr-body">
-      <!-- dhoti -->
-      <path d="M56 226 L144 226 L141 322 L109 324 L100 264 L91 324 L59 322 Z" fill="#fff" stroke="${line}" stroke-width="2"/>
-      <path d="M100 230 L97 300 M92 236 L86 298 M108 236 L113 298" stroke="${line}" stroke-width="1.6" fill="none"/>
-      <path d="M60 316 L91 318 M109 318 L140 316" stroke="#D4A017" stroke-width="2.4"/>
-      <!-- calves & kolhapuri sandals -->
-      <path d="M68 318 q8 -6 16 0 M116 318 q8 -6 16 0" stroke="${skin}" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <ellipse cx="76" cy="332" rx="16" ry="6" fill="#7A4A2A"/><ellipse cx="124" cy="332" rx="16" ry="6" fill="#7A4A2A"/>
-      <path d="M67 328 q9 -8 18 0 M115 328 q9 -8 18 0" stroke="${skin}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <!-- fitted punjabi over a broad, V-shaped chest -->
-      <path d="M42 132 C48 114 72 106 88 106 L112 106 C128 106 152 114 158 132 C156 158 148 178 140 196 L144 234 C120 244 80 244 56 234 L60 196 C52 178 44 158 42 132 Z" fill="${kurta}" stroke="${line}" stroke-width="2"/>
-      <path d="M72 142 Q86 154 98 144 M102 144 Q114 154 128 142" stroke="${line}" stroke-width="1.8" fill="none"/>
-      <path d="M86 170 Q100 176 114 170 M88 186 Q100 190 112 186" stroke="${line}" stroke-width="1.2" fill="none" opacity=".8"/>
-      <path d="M100 110 V164" stroke="${line}" stroke-width="2"/>
-      <circle cx="104" cy="120" r="2.3" fill="#D4A017"/><circle cx="104" cy="134" r="2.3" fill="#D4A017"/><circle cx="104" cy="148" r="2.3" fill="#D4A017"/>
-      <path d="M86 108 Q100 122 114 108" stroke="#D4A017" stroke-width="1.6" stroke-dasharray="2 3" fill="none"/>
-      <!-- cup arm: thick upper arm in a rolled sleeve, strong forearm -->
-      <path d="M150 128 C162 142 164 156 160 168" stroke="${kurta}" stroke-width="24" stroke-linecap="round" fill="none"/>
-      <path d="M150 128 C162 142 164 156 160 168" stroke="${line}" stroke-width="1" fill="none"/>
-      <path d="M150 168 h20" stroke="${line}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M160 172 C160 184 154 192 146 198" stroke="${skin}" stroke-width="13" stroke-linecap="round" fill="none"/>
-      <path d="M156 178 q2 6 -2 12" stroke="${shade}" stroke-width="1.2" fill="none"/>
-      <circle cx="144" cy="200" r="8.5" fill="${skin}"/>
-      <g class="chr-cup">
-        <path d="M132 188 h22 l-3 18 h-16 z" fill="#B5562F" stroke="#7E3A1E" stroke-width="1.4"/>
-        <path class="steam s1" d="M138 182 c-3 -4 3 -6 0 -10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path class="steam s2" d="M145 182 c-3 -4 3 -6 0 -10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      </g>
-      <!-- thick neck -->
-      <path d="M86 94 h28 v14 q-14 8 -28 0 z" fill="${shade}"/>
-      <!-- head -->
-      <g class="chr-head">
-        <ellipse cx="69" cy="70" rx="5" ry="8.5" fill="${shade}"/><ellipse cx="131" cy="70" rx="5" ry="8.5" fill="${shade}"/>
-        <!-- broad face, strong jaw -->
-        <path d="M69 62 C69 38 84 30 100 30 C116 30 131 38 131 62 C131 88 123 106 100 110 C77 106 69 88 69 62 Z" fill="${skin}"/>
-        <!-- full groomed beard joined to the moustache -->
-        <path d="M69 64 C69 94 82 112 100 115 C118 112 131 94 131 64 C129 78 125 86 119 90 C113 86 106 85 100 86 C94 85 87 86 81 90 C75 86 71 78 69 64 Z" fill="${hair}"/>
-        <path d="M83 84 C91 78 109 78 117 84 C111 87 89 87 83 84 Z" fill="${hair}"/>
-        <!-- big cheeky grin -->
-        <path d="M86 89 Q100 108 114 89 Q100 95 86 89 Z" fill="#fff" stroke="#5A2E1E" stroke-width="1"/>
-        <path d="M93 100 Q100 104 107 100 Q100 98 93 100 Z" fill="#D9645A"/>
-        <!-- left eye open with a raised brow, right eye winking -->
-        <g class="chr-eyes">${eye(88, 62)}</g>
-        <g class="chr-wink">
-          <g class="open">${eye(112, 62)}</g>
-          <path class="shut" d="M105 62 Q112 67 119 62" stroke="${hair}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        </g>
-        <path class="chr-brow" d="M79 52 Q88 44 96 50" stroke="${hair}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-        <path d="M104 55 Q112 52 121 56" stroke="${hair}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-        <path d="M100 62 Q97 73 99 77 Q102 79 106 76" stroke="${shade}" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <!-- thick wavy hair swept back, forehead showing, a small wave to one side -->
-        <path class="chr-tuft" d="M67 60 C63 48 63 36 71 28 C73 18 85 12 93 15 C99 7 112 7 118 13 C128 10 139 18 137 29 C143 38 139 51 133 60 C131 50 125 44 117 42 C111 44 105 42 99 40 C91 42 83 42 77 46 C71 50 69 54 67 60 Z" fill="${hair}"/>
-        <path d="M77 32 C87 22 103 20 115 24 M83 40 C95 32 111 30 125 36 M119 18 C127 20 133 26 133 34" stroke="${sheen}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-        <path d="M112 42 C122 44 126 51 123 58 C120 52 116 48 109 46 Z" fill="${hair}"/>
-      </g>
-    </g>
-    <!-- flexing arm: bulging bicep in a rolled sleeve, fist up -->
-    <g class="chr-flex" style="transform-origin:50px 130px">
-      <!-- forearm up, fist clenched -->
-      <path d="M22 112 C18 102 18 92 21 84" stroke="${skin}" stroke-width="14" stroke-linecap="round" fill="none"/>
-      <!-- upper arm out sideways in a rolled sleeve, bicep bulging on top -->
-      <path d="M52 128 C42 126 32 122 24 116" stroke="${kurta}" stroke-width="26" stroke-linecap="round" fill="none"/>
-      <path class="chr-bicep" d="M22 112 C24 98 44 96 50 116 Z" fill="${kurta}"/>
-      <path d="M22 112 C24 98 44 96 50 116" stroke="${line}" stroke-width="1.4" fill="none"/>
-      <path d="M13 118 C16 112 22 106 30 102" stroke="${line}" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <path d="M18 106 q-2 -6 1 -12" stroke="${shade}" stroke-width="1.2" fill="none"/>
-      <circle cx="21" cy="78" r="9.5" fill="${skin}"/>
-      <path d="M14 75 h13 M14 79 h13 M15 83 h11" stroke="${shade}" stroke-width="1.2" stroke-linecap="round"/>
-      <g class="chr-spark"><path d="M38 70 l3 -7 M44 76 l7 -3 M34 66 l-1 -7" stroke="#F4B41A" stroke-width="2.4" stroke-linecap="round"/></g>
-    </g>`;
-}
-
-// Tiyasha — the prettiest: fair skin, rosy-red cheeks, big kohl-lined eyes with
-// lashes, red bindi, red lips, long thick wavy side-parted hair with a red
-// flower, chunky oxidised-silver necklace; curvy Bengali silhouette in a white
-// laal-paar saree (red border) with a red blouse; a plate of rosogolla.
-function tiyasha(uid) {
-  const skin = '#F9DDC8';
-  const shade = '#EEBF9F';
-  const blush = '#EC5E5E';
-  const hair = '#1B100C';
-  const sheen = '#3D2720';
-  const red = '#C8102E';
-  const deep = '#9E0C24';
-  const white = '#FFFCF4';
-  const fold = '#EFE6D6';
-  const gold = '#E8B23A';
-  const silver = '#A3A8AE';
-  const oxid = '#6E7379';
-  return `
-    <g class="chr-body">
-      <!-- long thick wavy hair (behind) -->
-      <g class="chr-hair">
-        <path d="M62 62 C54 28 84 12 104 14 C130 16 150 36 142 70 C150 94 146 116 152 138 C158 164 148 184 140 198 C134 184 130 168 132 150 C130 136 128 124 126 112 L74 112 C72 126 70 140 68 152 C70 170 64 186 58 198 C50 182 44 162 50 138 C54 116 50 94 62 62 Z" fill="${hair}"/>
-        ${[[52, 150], [58, 178], [148, 150], [142, 178], [50, 118], [150, 118]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${hair}"/>`).join('')}
-        <path d="M58 120 C54 140 60 160 56 182 M144 120 C148 140 142 160 146 182" stroke="${sheen}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </g>
-      <!-- curvy silhouette: white saree with a red border (laal paar) -->
-      <path d="M80 150 C78 162 82 170 84 178 C72 194 62 210 62 228 C60 262 56 302 54 330 C80 342 120 342 146 330 C144 302 140 262 138 228 C138 210 128 194 116 178 C118 170 122 162 120 150 Z" fill="${white}" stroke="${fold}" stroke-width="1.5"/>
-      <path d="M70 236 C76 270 74 300 72 330 M128 236 C124 270 126 300 128 330" stroke="${fold}" stroke-width="1.6" fill="none"/>
-      <!-- front pleats with the red border running down -->
-      <path d="M100 182 C98 230 96 280 95 336" stroke="${red}" stroke-width="7" fill="none"/>
-      <path d="M100 182 C98 230 96 280 95 336" stroke="${gold}" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>
-      <path d="M90 190 C88 240 86 290 85 336 M110 190 C108 240 107 290 106 336" stroke="${fold}" stroke-width="1.4" fill="none"/>
-      <!-- broad red border at the hem -->
-      <path d="M55 326 C80 338 120 338 145 326" stroke="${red}" stroke-width="10" fill="none"/>
-      <path d="M56 320 C80 332 120 332 144 320" stroke="${gold}" stroke-width="1.4" fill="none"/>
-      <!-- feet with alta -->
-      <ellipse cx="84" cy="338" rx="11" ry="5" fill="${skin}" stroke="${red}" stroke-width="2"/>
-      <ellipse cx="116" cy="338" rx="11" ry="5" fill="${skin}" stroke="${red}" stroke-width="2"/>
-      <!-- red blouse -->
-      <path d="M68 128 C72 116 84 110 94 110 L106 110 C116 110 128 116 132 128 C134 140 128 152 120 156 C110 160 90 160 80 156 C72 152 66 140 68 128 Z" fill="${red}"/>
-      <path d="M80 156 C78 162 80 170 84 178 L88 176 C84 168 84 162 86 158 Z" fill="${skin}"/>
-      <!-- pallu across the body: white with a red border -->
-      <path d="M70 118 C92 138 116 170 136 204 L148 216 C130 182 106 150 82 130 Z" fill="${white}" stroke="${fold}" stroke-width="1"/>
-      <path d="M82 130 C106 150 130 182 148 216" stroke="${red}" stroke-width="6" fill="none"/>
-      <path d="M70 118 C92 138 116 170 136 204" stroke="${red}" stroke-width="3" fill="none"/>
-      <!-- pallu hanging behind the shoulder -->
-      <g class="chr-pallu" style="transform-origin:130px 118px">
-        <path d="M128 116 C150 150 158 204 150 256 C162 222 164 160 142 118 Z" fill="${white}" stroke="${fold}" stroke-width="1"/>
-        <path d="M142 118 C164 160 162 222 150 256" stroke="${red}" stroke-width="5" fill="none"/>
-      </g>
-      <!-- plate arm with rosogolla -->
-      <path d="M134 132 C146 152 148 172 142 186" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>
-      <path d="M132 128 l6 12" stroke="${red}" stroke-width="12" stroke-linecap="round"/>
-      <path d="M137 176 h10 M137 180 h10" stroke="${red}" stroke-width="2.4"/><path d="M137 178 h10" stroke="${gold}" stroke-width="1.6"/>
-      <g class="chr-plate">
-        <ellipse cx="142" cy="192" rx="18" ry="5" fill="#E6C25A" stroke="#B8902C" stroke-width="1.4"/>
-        <circle cx="136" cy="186" r="5" fill="#FFF8E8" stroke="#E8D9B8"/><circle cx="147" cy="186" r="5" fill="#FFF8E8" stroke="#E8D9B8"/>
-      </g>
-      <!-- neck -->
-      <path d="M90 96 h20 v16 q-10 7 -20 0 z" fill="${shade}"/>
-      <!-- chunky oxidised-silver necklace with a big pendant and tiny bells -->
-      <path d="M84 110 Q100 134 116 110" stroke="${oxid}" stroke-width="4" fill="none"/>
-      <path d="M84 110 Q100 134 116 110" stroke="${silver}" stroke-width="2" fill="none" stroke-dasharray="2.5 2.5"/>
-      <path d="M91 127 L100 121 L109 127 L107 140 L100 146 L93 140 Z" fill="${silver}" stroke="${oxid}" stroke-width="1.4"/>
-      <path d="M95 129 L100 126 L105 129 L104 137 L100 140 L96 137 Z" fill="none" stroke="${oxid}" stroke-width="1"/>
-      <circle cx="100" cy="133" r="2" fill="${oxid}"/>
-      ${[93, 96.5, 100, 103.5, 107].map((x, i) => `<circle cx="${x}" cy="${146 + (i % 2 ? 2 : 0)}" r="1.6" fill="${silver}" stroke="${oxid}" stroke-width=".6"/>`).join('')}
-      <!-- head with a soft tilt -->
-      <g transform="rotate(-5 100 100)">
-        <g class="chr-head">
-          <!-- soft oval face -->
-          <path d="M70 70 C70 46 84 38 100 38 C116 38 130 46 130 70 C130 92 118 104 100 105 C82 104 70 92 70 70 Z" fill="${skin}"/>
-          <!-- oxidised jhumka earrings -->
-          <path d="M71 80 v5 M129 80 v5" stroke="${silver}" stroke-width="2"/>
-          <path d="M66 85 h10 l-5 8 z M124 85 h10 l-5 8 z" fill="${silver}" stroke="${oxid}" stroke-width=".8"/>
-          <circle cx="71" cy="95" r="1.3" fill="${silver}"/><circle cx="129" cy="95" r="1.3" fill="${silver}"/>
-          <!-- big kohl eyes with lashes, arched brows, red bindi -->
-          <g class="chr-eyes">${eye(88.5, 70, { kohl: true, lashes: true, size: 1.12, iris: '#3B2418' })}${eye(111.5, 70, { kohl: true, lashes: true, size: 1.12, iris: '#3B2418' })}</g>
-          <path d="M79 60 Q88 52 96 57 M104 57 Q112 52 121 60" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          <circle cx="100" cy="55" r="3" fill="${red}"/><circle cx="99.2" cy="54.2" r=".9" fill="#ff8c8c"/>
-          <!-- small nose with a tiny nose pin -->
-          <path d="M100 71 Q98.5 79 100.5 81 Q102.5 82 104 80" stroke="${shade}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <circle cx="104.6" cy="79.2" r="1.1" fill="#F6E7B0" stroke="${gold}" stroke-width=".5"/>
-          <!-- red lips, sweet smile -->
-          <path d="M92 89 Q96 86 100 88 Q104 86 108 89 Q104 91.5 100 91.5 Q96 91.5 92 89 Z" fill="#B5102C"/>
-          <path d="M92 89 Q100 97.5 108 89 Q100 93 92 89 Z" fill="#D11A38"/>
-          <path d="M97 93.6 Q100 94.6 103 93.6" stroke="#FFB3B3" stroke-width=".8" fill="none" opacity=".7"/>
-          <!-- rosy, reddish cheeks -->
-          <ellipse cx="80" cy="82" rx="7.5" ry="5" fill="${blush}" opacity=".42"/><ellipse cx="120" cy="82" rx="7.5" ry="5" fill="${blush}" opacity=".42"/>
-          <!-- side-parted wavy hair framing the face, with a red flower -->
-          <path d="M68 74 C62 40 82 24 98 24 C120 22 138 38 134 72 C130 56 122 46 110 42 C102 50 90 56 80 58 C74 62 70 68 68 74 Z" fill="${hair}"/>
-          <path d="M122 46 C136 60 140 90 132 118 C128 98 128 76 118 58 Z" fill="${hair}"/>
-          <path d="M74 58 C64 76 64 100 70 120 C72 100 74 80 80 64 Z" fill="${hair}"/>
-          <path d="M80 34 C88 28 98 26 104 28 M114 32 C124 36 130 44 132 54" stroke="${sheen}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <g class="chr-flower">
-            ${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="134" cy="46" rx="3.6" ry="6" fill="${red}" transform="rotate(${a} 134 52)"/>`).join('')}
-            <circle cx="134" cy="52" r="2.4" fill="${gold}"/>
-          </g>
-        </g>
-      </g>
-    </g>
-    <!-- waving arm with red & gold bangles -->
-    <g class="chr-wave" style="transform-origin:66px 130px">
-      <path d="M68 128 l-6 12" stroke="${red}" stroke-width="12" stroke-linecap="round"/>
-      <path d="M64 136 C50 122 46 104 48 86" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>
-      <path d="M42 96 h12 M42 103 h12" stroke="${red}" stroke-width="2.4"/><path d="M42 99.5 h12" stroke="${gold}" stroke-width="1.8"/>
-      <circle cx="48" cy="78" r="8" fill="${skin}"/>
-      <path d="M42 72 v-8 M46 70 v-10 M51 70 v-9 M55 73 v-6" stroke="${skin}" stroke-width="4" stroke-linecap="round"/>
-    </g>`;
+function changeHost(el) {
+  if (!el.isConnected || el.dataset.busy) return;
+  const list = HOST_SCENES[el.dataset.v];
+  const from = +el.dataset.at;
+  const to = (from + 1) % list.length;
+  const [a, b] = [from, to].map((i) => el.querySelector(`[data-k="${list[i]}"]`));
+  if (!b.complete || !b.naturalWidth) return; // picture still loading
+  el.dataset.at = to;
+  const swap = () => {
+    a.classList.remove('on');
+    b.classList.add('on');
+  };
+  if (reduceMotion()) return swap();
+  if (from !== 0 && to !== 0) {
+    // same clothes, next pose: a quick squash and stretch
+    a.animate([{ transform: 'none' }, { transform: 'scale(1.05,.95)' }], { duration: 130, easing: 'ease-in' }).finished.then(() => {
+      swap();
+      b.animate([{ transform: 'scale(1.05,.95)' }, { transform: 'scale(.98,1.03)' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+    });
+    return;
+  }
+  // outfit change: spin on the spot inside a rising ring of light
+  el.dataset.busy = 1;
+  const ring = Object.assign(document.createElement('i'), { className: 'h3-ring' });
+  el.append(ring);
+  const h = el.clientHeight;
+  ring.animate([{ transform: 'translate(-50%,0) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1, offset: 0.2 }, { transform: `translate(-50%,${-h * 0.86}px) scale(.8)`, opacity: 1, offset: 0.8 }, { transform: `translate(-50%,${-h * 0.92}px) scale(.3)`, opacity: 0 }], { duration: 1150, easing: 'ease-in-out', fill: 'both' });
+  const spin = [1, -0.12, -1, 0.12].map((x) => ({ transform: `scaleX(${x})` }));
+  a.animate([...spin, { transform: 'scaleX(1) translateY(-4px)' }, { transform: 'scaleX(.05) translateY(-6px)' }], { duration: 560, easing: 'ease-in' }).finished.then(() => {
+    swap();
+    for (let i = 0; i < 9; i++) {
+      const s = Object.assign(document.createElement('i'), { className: 'h3-star' });
+      const ang = (i / 9) * Math.PI * 2;
+      s.style.cssText = `left:calc(50% - 9px);top:${30 + ((i * 17) % 40)}%`;
+      el.append(s);
+      s.animate([{ transform: 'scale(0)' }, { transform: `translate(${Math.cos(ang) * h * 0.3}px,${Math.sin(ang) * h * 0.24}px) scale(1.1) rotate(90deg)`, offset: 0.6 }, { transform: `translate(${Math.cos(ang) * h * 0.36}px,${Math.sin(ang) * h * 0.3}px) scale(0) rotate(180deg)` }], { duration: 760, easing: 'ease-out' }).finished.then(() => s.remove());
+    }
+    return b.animate([{ transform: 'scaleX(.05)' }, { transform: 'scaleX(-1)' }, { transform: 'scaleX(.05)' }, { transform: 'scale(1.06,.95)' }, { transform: 'scale(.98,1.03)' }, { transform: 'none' }], { duration: 680, easing: 'ease-out' }).finished;
+  }).finally(() => {
+    ring.remove();
+    delete el.dataset.busy;
+  });
 }
 
 // ── Kolkata street animation: yellow Ambassador taxi, tram, kites ──

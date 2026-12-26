@@ -4,7 +4,7 @@ import { addBooking } from '../actions.js';
 import { esc, icon, money } from '../utils.js';
 import { hostAvatar, qrSvg, skyline, kolkataStrip, tableHash, tableUrl, toast, wordmark, confetti } from '../ui.js';
 import { listSelfies, galleryHtml } from '../selfies.js';
-import { installArt, artSvg, lookStyle, punchOf } from '../art.js';
+import { artSvg, lookStyle, punchOf } from '../art.js';
 
 export function vibeCards(s, { showAsk = true } = {}) {
   const items = (s.vibe || []).filter((v) => v.status !== 'no' && (showAsk || v.status === 'yes'));
@@ -36,7 +36,6 @@ export function hostsStage(s, size = 300) {
 
 export function mountHub(root) {
   document.body.classList.add('is-hub');
-  installArt();
   const s0 = store.state;
   const set = s0.settings;
   const marqueeWords = ['Cha', 'Adda', 'Coffee', 'Your second home', 'Netaji Nagar', 'Star guests', 'Scan · Order · Relax', 'বৈঠক-খানা'];

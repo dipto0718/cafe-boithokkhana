@@ -2468,7 +2468,7 @@ table.data tr:hover td {
   font-family: var(--display);
   font-size: 1.1rem;
 }
-.hosts-stage .host span {
+.hosts-stage .host > span:not(.h3) {
   font-size: 0.8rem;
   opacity: 0.8;
 }
@@ -3071,9 +3071,5 @@ table.data tr:hover td {
 @media (max-width: 700px) {
   .hide-sm {
     display: none !important;
-  }
-  .hosts-stage .host-avatar {
-    width: 130px;
-    height: 143px;
   }
 }

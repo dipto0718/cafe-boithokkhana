@@ -298,8 +298,8 @@ export function createSeed() {
       phone: '+91 98318 65895',
       instagram: 'cafe_boithok_khana',
       since: '1 February',
-      // The owners, as tagged on the cafe's Instagram — drawn as animated
-      // full-body characters (Promith in dhoti-punjabi, Tiyasha in red saree).
+      // The owners, as tagged on the cafe's Instagram, shown as 3D characters
+      // who change outfits (variant a = Promith, b = Tiyasha).
       hosts: [
         { name: 'Promith', handle: 'promith_chatterjee', photo: '', variant: 'a' },
         { name: 'Tiyasha', handle: '_tiyashatalukdar_', photo: '', variant: 'b' },

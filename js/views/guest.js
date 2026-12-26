@@ -8,13 +8,13 @@ import { mountMemory, mountTicTacToe, mountQuiz } from './games.js';
 import { vibeCards, playMedia } from './hub.js';
 import { openSelfieCamera } from '../selfies.js';
 import { inStock } from '../inventory.js';
-import { installArt, artSvg, artTile, artBare, floatsHtml, driftHtml, ghostWord, lookOf, lookStyle, punchOf } from '../art.js';
+import { playPrep, stopPrep, dropOnDish, choicePic } from '../prep3d.js';
+import { artSvg, artTile, artBare, floatsHtml, driftHtml, ghostWord, lookOf, lookStyle, punchOf } from '../art.js';
 
 const ALLERGEN_ICON = { Dairy: '🥛', Nuts: '🥜', Gluten: '🌾', Egg: '🥚', Soy: '🫘', Fish: '🐟', Mustard: '🌼', Shellfish: '🦐' };
 
 export function mountGuest(root, { tableId, token }) {
   document.body.classList.add('is-guest');
-  installArt();
   const me = deviceId();
   const cartKey = `bk-cart-${tableId}`;
   const ui = { screen: null, tab: 'menu', cat: 'all', query: '', veg: false, game: 'memory' };
@@ -356,17 +356,17 @@ export function mountGuest(root, { tableId, token }) {
     const m = store.state.menu.find((x) => x.id === spot.ids[spot.at]);
     if (!el || !m) return;
     const l = lookOf(m);
-    el.style.setProperty('--fv', l.bg);
-    el.style.setProperty('--fv-hi', l.hi);
+    el.style.cssText = `touch-action:pan-y;${lookStyle(m)}`;
+    app.style.setProperty('--paper', `color-mix(in oklab, ${l.dark ? l.hi : l.bg} 34%, #fffaf0)`); // the whole page follows
     el.querySelector('#g-slide').innerHTML = `${ghostWord(l.word, 'fv-spot-word')}${floatsHtml(m, 6, HERO_SPOTS)}
       <div class="fv-slide" data-act="detail" data-id="${m.id}">
         <div class="fv-copy">
           <div class="fv-eyebrow">Table favourites · ${spot.at + 1}/${spot.ids.length}</div>
           <div class="fv-name" style="--d:1">${esc(m.name)}</div>
           <div class="fv-punch" style="--d:2">${esc(punchOf(m))}</div>
-          <div class="fv-buy" style="--d:3"><span class="fv-price">${money(m.price)}</span><button type="button" class="fv-pill" data-act="inc" data-id="${m.id}">Add +</button></div>
+          <div class="fv-buy" style="--d:3"><span class="fv-price">${money(m.price)}</span><button type="button" class="fv-pill" data-act="inc" data-id="${m.id}">Add to order +</button></div>
         </div>
-        <div class="fv-pic">${artSvg(m, { word: false, splash: true })}</div>
+        <div class="fv-pic">${artSvg(m, { word: false, eager: true })}<span class="fv-no">No.<b>${String(spot.at + 1).padStart(2, '0')}</b></span></div>
       </div>`;
     el.querySelectorAll('[data-spot]').forEach((b) => b.classList.toggle('on', b.dataset.spot === m.id));
   }
@@ -392,7 +392,6 @@ export function mountGuest(root, { tableId, token }) {
       spot.next = Date.now() + 9000;
       moveSpot(spot.at + (dx < 0 ? 1 : -1));
     });
-    el.style.touchAction = 'pan-y';
   }
 
   // Called every second by the app clock.
@@ -710,7 +709,7 @@ export function mountGuest(root, { tableId, token }) {
       .map(
         (g, gi) => `<div class="opt-group" style="--i:${gi}">
           <div class="row between"><b>${esc(g.name)}</b><span class="tiny muted">${g.multi ? 'Optional · pick any' : 'Pick one'}</span></div>
-          <div class="opt-chips">${g.choices.map((ch, ci) => `<button type="button" class="opt" data-g="${gi}" data-c="${ci}">${esc(ch.name)}${priceTag(ch.price)}</button>`).join('')}</div>
+          <div class="opt-chips">${g.choices.map((ch, ci) => `<button type="button" class="opt ${choicePic(ch.name) ? 'pic' : ''}" data-g="${gi}" data-c="${ci}">${choicePic(ch.name)}${esc(ch.name)}${priceTag(ch.price)}</button>`).join('')}</div>
         </div>`,
       )
       .join('');
@@ -731,7 +730,8 @@ export function mountGuest(root, { tableId, token }) {
     const sheet = openSheet({
       cls: 'fv-sheet',
       html: `<button class="icon-btn fv-close" data-close aria-label="Close">${icon('x', 18)}</button>
-        <div class="fv-stage">${floatsHtml(m, 9)}<div class="fv-pic">${artSvg(m, { splash: true })}</div></div>
+        <div class="fv-mini" aria-hidden="true"><div>${artSvg(m, { word: false, eager: true })}</div></div>
+        <div class="fv-stage">${floatsHtml(m, 9)}<div class="fv-pic building">${artSvg(m, { eager: true })}</div></div>
         <div class="fv-intro">
           <h2 class="fv-name">${esc(m.name)}</h2>
           <div class="fv-punch">${esc(punchOf(m))}</div>
@@ -751,6 +751,22 @@ export function mountGuest(root, { tableId, token }) {
         }`,
     });
     sheet.el.style.cssText += `;${lookStyle(m)}`;
+    // the dish puts itself together, then the finished picture stays
+    const mini = sheet.el.querySelector('.fv-mini');
+    const picEl = sheet.el.querySelector('.fv-pic');
+    const stage = document.createElement('div');
+    stage.className = 'pz';
+    picEl.querySelector('.fv-art').append(stage);
+    const showDish = () => {
+      stopPrep(stage);
+      if (!stage.isConnected) return;
+      stage.remove();
+      picEl.classList.remove('building');
+    };
+    if (m.cat === 'combos') showDish();
+    else setTimeout(() => playPrep(stage, m).then(showDish), 320);
+    // scrolled down to the options: a small copy of the dish stays in view on top
+    new IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting), { root: sheet.el, rootMargin: '-90px 0px 0px' }).observe(picEl);
     const chosen = () =>
       groups.flatMap((g, gi) =>
         g.multi ? [...sel[gi]].map((ci) => ({ group: g.name, ...g.choices[ci] })) : sel[gi] === 0 ? [] : [{ group: g.name, ...g.choices[sel[gi]] }],
@@ -772,8 +788,14 @@ export function mountGuest(root, { tableId, token }) {
       if (opt) {
         const gi = +opt.dataset.g;
         const ci = +opt.dataset.c;
-        if (groups[gi].multi) sel[gi].has(ci) ? sel[gi].delete(ci) : sel[gi].add(ci);
+        const was = groups[gi].multi ? sel[gi].has(ci) : sel[gi] === ci;
+        if (groups[gi].multi) was ? sel[gi].delete(ci) : sel[gi].add(ci);
         else sel[gi] = ci;
+        showDish();
+        for (const art of sheet.el.querySelectorAll('.fv-pic > .fv-art, .fv-mini .fv-art')) {
+          if (!groups[gi].multi && !was) groups[gi].choices.forEach((c, k) => k !== ci && dropOnDish(art, m, c.name, opt, { off: true, addons: chosen() }));
+          if (groups[gi].multi || !was) dropOnDish(art, m, groups[gi].choices[ci].name, opt, { off: was, addons: chosen() });
+        }
         opt.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260 });
         return paint();
       }
@@ -818,7 +840,7 @@ export function mountGuest(root, { tableId, token }) {
     const dishes = o.items.map((l) => s.menu.find((m) => m.id === l.menuId)).filter(Boolean);
     const first = dishes.find((m) => !lookOf(m).drink) || dishes[0];
     const drinks = !!first && !!lookOf(first).drink;
-    const food = first ? artBare(first, 36) : '🍽️';
+    const food = first ? artBare(first, 44) : '🍽️';
     const target = Math.max(...o.items.map((l) => s.menu.find((m) => m.id === l.menuId)?.prep || 8)) * 60e3;
     const start = o.startedAt || o.sentAt || o.placedAt;
     const ring = `<div class="eta-ring" data-eta-start="${start}" data-eta-total="${target}">
@@ -827,19 +849,13 @@ export function mountGuest(root, { tableId, token }) {
     const scenes = {
       placed: [`<div class="scene sc-note"><div class="pad"><i></i><i></i><i></i></div><span class="pencil">✏️</span></div>`, 'Waiter is checking your order', 'One tap and it goes to the kitchen'],
       sent: [`<div class="scene sc-ticket"><span class="tk">🧾</span><span class="bell">🛎️</span></div>`, 'Ticket is in the kitchen', 'Cooking starts in a moment'],
-      cooking: drinks
-        ? [`<div class="scene fv-pour">${lookOf(first).floats[0] ? floatsHtml(first, 3, [[0, 4, 16], [76, 12, 15], [80, 62, 13]]) : ''}<span>${artBare(first, 58)}</span></div>`, 'Your drinks are being made', 'Fresh, made just for your table']
-        : [
-        `<div class="scene sc-pan"><div class="steam3"><i></i><i></i><i></i></div><span class="toss">${food}</span><div class="pan"></div><div class="handle"></div><div class="flames"><i></i><i></i><i></i><i></i></div><span class="sizzle s1">✦</span><span class="sizzle s2">✦</span></div>`,
-        'Your food is cooking 👨‍🍳',
-        'Fresh, made just for your table',
-      ],
+      cooking: [`${ghostWord(lookOf(first).word, 'fv-spot-word')}<div class="pz" data-prep="${o.id}"></div>`, drinks ? 'Your drinks are being made' : 'Your food is cooking 👨‍🍳', 'Fresh, made just for your table'],
       ready: [`<div class="scene sc-cloche"><span class="food">${food}</span><span class="dome"></span><span class="spark s1">✨</span><span class="spark s2">✨</span></div>`, 'Ready! Coming to your table', 'Your waiter is bringing it now'],
       served: [`<div class="scene sc-served"><span>😋</span></div>`, 'Served — enjoy!', 'Need anything else? Tap the bell'],
     };
     const sc = scenes[o.status];
     if (!sc) return '';
-    return `<div class="prep fv-prep prep-${o.status}" style="${first ? lookStyle(first) : ''}">${sc[0]}<div class="grow"><b>${sc[1]}</b><div class="small muted">${sc[2]}</div></div>${o.status === 'cooking' || o.status === 'sent' ? ring : ''}</div>`;
+    return `<div class="prep fv-prep prep-${o.status} ${o.status === 'cooking' && first ? 'live' : ''}" style="${first ? lookStyle(first) : ''}">${sc[0]}<div class="grow"><b>${sc[1]}</b><div class="small muted">${sc[2]}</div></div>${o.status === 'cooking' || o.status === 'sent' ? ring : ''}</div>`;
   }
 
   function tickPrep() {
@@ -880,6 +896,8 @@ export function mountGuest(root, { tableId, token }) {
       host.innerHTML = callHtml + `${emptyArt('Plain Maggi')}<h2 class="fv-h flush">No orders yet. <i>Khide peyeche?</i></h2><button class="btn primary lg" style="margin-top:16px" data-go="menu">Browse the menu</button></div>`;
       return;
     }
+    // a dish that is already cooking keeps its stage when the list is redrawn
+    const stages = new Map([...host.querySelectorAll('[data-prep]')].map((el) => [el.dataset.prep, el]));
     host.innerHTML =
       callHtml +
       orders
@@ -895,7 +913,31 @@ export function mountGuest(root, { tableId, token }) {
           </div>`;
         })
         .join('');
+    host.querySelectorAll('[data-prep]').forEach((el) => {
+      const old = stages.get(el.dataset.prep);
+      if (old) return el.replaceWith(old);
+      const o = orders.find((x) => x.id === el.dataset.prep);
+      const list = o.items.map((l) => [s.menu.find((m) => m.id === l.menuId), l.addons]).filter(([m]) => m);
+      cookAll(el, list.some(([m]) => !lookOf(m).drink) ? list.filter(([m]) => !lookOf(m).drink) : list);
+    });
     tickPrep();
+  }
+
+  // Waiting time: every dish of the order gets made on the stage, one after another.
+  async function cookAll(stage, list) {
+    if (!list.length) return;
+    for (let i = 0; i === 0 || stage.isConnected; i++) {
+      const [m, addons] = list[i % list.length];
+      const box = stage.closest('.fv-prep');
+      if (box) {
+        box.style.cssText = lookStyle(m);
+        const word = box.querySelector('.fv-ghost');
+        if (word) word.textContent = lookOf(m).word;
+      }
+      await playPrep(stage, m, addons || [], { pan: true });
+      await new Promise((r) => setTimeout(r, 2800));
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches && list.length < 2) return;
+    }
   }
 
   // ── bill tab ────────────────────────────────────────

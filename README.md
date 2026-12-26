@@ -22,7 +22,7 @@ Waiters, the kitchen and the manager see everything live — one system, zero de
 
 | For | Features |
 | --- | --- |
-| 📱 **Guests** | Animated welcome by the owners (drawn as full-body characters in dhoti-punjabi and laal-paar saree) · soft background music · Kolkata street animation (yellow taxi, metro, kites) · the cafe’s **real menu** (197 items), where every dish has its own colour, artwork and loud headline · customise every dish: spice level, sugar, ice, Veg/Egg/Chicken/Mix, real add-ons · allergy info · combo deals · request to order (or auto-accept) · one-time table code for friends · **live cooking animation with countdown** · call waiter · Wi-Fi card · Adda Points · games + table quiz leaderboard · split bill · tip · UPI / card / cash · receipt · review |
+| 📱 **Guests** | Animated welcome by the owners as **3D characters** who change outfits (dhoti-punjabi → bodybuilder poses, laal-paar saree → jeans, black glasses and a coffee sip) · soft background music · Kolkata street animation (yellow taxi, metro, kites) · the cafe’s **real menu** (197 items), where every dish has its own **3D picture**, colour and loud headline · **make it yours**: tap an add-on and the burger opens, it drops in and the bun closes; spice level, sugar, ice, Veg/Egg/Chicken/Mix · allergy info · combo deals · request to order (or auto-accept) · one-time table code for friends · **watch your own dishes being made** while you wait, with a countdown · call waiter · Wi-Fi card · Adda Points · games + table quiz leaderboard · split bill · tip · UPI / card / cash · receipt · review |
 | 🙋 **Waiters** | Live floor map with colour-coded tables · accept/deny table requests · send orders to the kitchen in one tap · calls & cash collection queue · take orders for walk-ins · close tables |
 | 👨‍🍳 **Kitchen** | Cook login with a 4-digit PIN (demo PIN **1234**) · ticket board New → Cooking → Ready with timers · 📖 recipe card for every dish on a running order (ingredients × quantity, add-ons, guest notes, method) · prep list totalling ingredients for all running orders · records which cook started / finished each order |
 | 📊 **Manager** | PIN login (starting PIN **0155**, change it in Settings) · Revenue & best sellers dashboard · menu editor & sold-out switch · printable table QR codes (rotate to kill old ones) · orders & bills · reviews · celebration hall enquiries · Star Wall for celebrity visits · cafe vibe & owner media · settings |
@@ -98,7 +98,7 @@ Everything is editable in **Manager** (no code needed):
 - **Cafe vibe** → answer the open questions (pet friendly, smoking, celebration hall, live music) and attach a video / voice note to each
 - **Star Wall** → add every celebrity visit with a photo
 - **Menu** → the full menu (prices include GST) comes from the cafe’s menu card; edit customisation per dish as simple text, e.g. `+Add ons: Cheese +20, Mozzarella +40`. Allergy tags are a best guess from dish names — confirm with the kitchen
-- **Menu → Photo** → swap any drawing for a real photo; a cut-out PNG on a transparent background looks best
+- **Menu → Photo** → swap any 3D picture for a real photo; a cut-out PNG on a transparent background looks best
 - **Settings** → Wi-Fi, GST, service charge, auto-send to kitchen, wrong-code limit
 
 Put media files in `assets/` and use paths like `assets/greeting.mp3`.
@@ -108,7 +108,7 @@ Put media files in `assets/` and use paths like `assets/greeting.mp3`.
 - Vanilla JavaScript (ES modules), HTML & CSS — no framework, no build step
 - `server.js` — ~200 lines of Node `http`: static files + shared state + live updates (SSE) with optimistic concurrency
 - QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT, vendored in `js/vendor/`)
-- Menu artwork: ~25 original SVG drawings in `js/art.js`, recoloured per dish — no image downloads
+- Menu pictures and the owners: original 3D models rendered with Blender to small WebP files (`assets/food`, `assets/people`), loaded only when they scroll into view
 - Fonts: Anton, Fraunces, Plus Jakarta Sans, Galada & Hind Siliguri (Google Fonts)
 - Respects `prefers-reduced-motion`
 
@@ -117,12 +117,14 @@ index.html          app shell
 server.js           live-sync server (npm start)
 css/styles.css      design system + animations
 css/flavour.css     guest look: colour per dish, cards, hero, dish sheet
-js/art.js           dish drawings, colours and headlines
+js/art.js           which picture, colours and headline each dish gets
+js/foodpics.js      list of the 3D pictures
+js/prep3d.js        cooking and “make it yours” animations
 js/app.js           router
 js/store.js         state + sync (server SSE or localStorage)
 js/actions.js       sessions, codes, orders, calls, billing
 js/data.js          menu, tables & demo data
-js/ui.js            sheets, toasts, confetti, QR, animated hosts
+js/ui.js            sheets, toasts, confetti, QR, 3D owners
 js/views/           hub · guest · waiter · kitchen · admin · games
 ```
 
