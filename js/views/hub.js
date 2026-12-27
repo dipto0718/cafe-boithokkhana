@@ -3,7 +3,7 @@ import { store } from '../store.js';
 import { addBooking } from '../actions.js';
 import { esc, icon, money } from '../utils.js';
 import { hostAvatar, qrSvg, skyline, kolkataStrip, tableHash, tableUrl, toast, wordmark, confetti } from '../ui.js';
-import { listSelfies, galleryHtml } from '../selfies.js';
+import { listSelfies, galleryHtml, starWallHtml, openSelfieCamera } from '../selfies.js';
 import { artSvg, lookStyle, punchOf } from '../art.js';
 
 export function vibeCards(s, { showAsk = true } = {}) {
@@ -217,6 +217,7 @@ export function mountHub(root) {
   root.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
   root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-upcoming]')) return openSelfieCamera(store.state);
     const el = e.target.closest('[data-act]');
     if (!el) return;
     const act = el.dataset.act;
@@ -273,16 +274,7 @@ export function mountHub(root) {
     root.querySelector('#hub-vibe-media').innerHTML = s.settings.welcomeVideo
       ? `<video src="${esc(s.settings.welcomeVideo)}" controls playsinline style="max-width:100%;border-radius:24px;box-shadow:var(--shadow-lg)"></video>`
       : `<span class="mode-note">🎬 Space reserved for the owners’ cafe-vibe video & voice notes</span>`;
-    root.querySelector('#hub-stars').innerHTML = (s.stars || [])
-      .map(
-        (st) => `<article class="star-card reveal in">
-          ${st.photo ? `<img src="${esc(st.photo)}" alt="${esc(st.name)}" loading="lazy">` : '<div class="placeholder"><span>★</span></div>'}
-          <span class="badge gold" style="align-self:flex-start;margin-bottom:8px">🌟 Star guest${st.date ? ' · ' + esc(st.date) : ''}</span>
-          <h4>${esc(st.name)}</h4>
-          <p>${esc(st.note)}</p>
-        </article>`,
-      )
-      .join('');
+    root.querySelector('#hub-stars').innerHTML = starWallHtml(s);
     root.querySelector('#hub-qr').innerHTML = s.tables
       .map(
         (t) => `<a class="qr-mini" href="${tableHash(t)}" target="_blank" rel="noopener" title="Open ${esc(t.name)} as a guest">

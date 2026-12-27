@@ -345,8 +345,8 @@ export function createSeed() {
     cooks: seedCooks(),
     history: [],
     stars: [
-      { id: rid(6), name: 'Your star guest', note: 'Add celebrity visits from Manager → Star Wall', date: '', photo: '' },
-      { id: rid(6), name: 'Another famous face', note: 'Upload a photo link and a line about their visit', date: '', photo: '' },
+      { id: rid(6), name: 'Your star guest', note: 'A famous face who dropped by for cha', date: '', photo: '' },
+      { id: rid(6), name: 'Another famous face', note: 'Came for the coffee, stayed for the adda', date: '', photo: '' },
       { id: rid(6), name: 'Coming soon', note: 'Every star who drops by gets a spot here', date: '', photo: '' },
     ],
     log: [],

@@ -97,6 +97,7 @@ Everything is editable in **Manager** (no code needed):
 - **Cafe vibe** → owners’ greeting text, **voice greeting (mp3)**, **cafe vibe video (mp4)**, host names
 - **Cafe vibe** → answer the open questions (pet friendly, smoking, celebration hall, live music) and attach a video / voice note to each
 - **Star Wall** → add every celebrity visit with a photo
+- **Upcoming Stars** → approve or delete guest selfies. Guests tap the mystery “Upcoming star” card (home page or Wait & play), the front camera opens, they pick a filter and send the photo
 - **Menu** → the full menu (prices include GST) comes from the cafe’s menu card; edit customisation per dish as simple text, e.g. `+Add ons: Cheese +20, Mozzarella +40`. Allergy tags are a best guess from dish names — confirm with the kitchen
 - **Menu → Photo** → swap any 3D picture for a real photo; a cut-out PNG on a transparent background looks best
 - **Settings** → Wi-Fi, GST, service charge, auto-send to kitchen, wrong-code limit

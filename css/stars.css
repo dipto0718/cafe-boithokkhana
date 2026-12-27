@@ -426,6 +426,102 @@
   margin-top: 14px;
 }
 
+/* filters: a strip beside the face, same before and after the photo */
+.cam-filters {
+  position: absolute;
+  top: 54px;
+  right: 16px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+}
+.cam-msg:not(.hidden) ~ .cam-filters {
+  display: none;
+}
+.cam-filters button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 62px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(27 20 18 / 0.62);
+  color: #fff;
+  font: 700 0.62rem/1.1 var(--font);
+}
+.cam-filters i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #e8b48c 0 34%, transparent 35%), radial-gradient(circle at 50% 105%, #c8102e 0 42%, transparent 43%), linear-gradient(#7ec4e8, #4fa345);
+}
+.cam-filters .on {
+  background: var(--gold);
+  color: var(--ink);
+}
+.cam-save {
+  margin-bottom: 14px;
+}
+.cam-ask p {
+  max-width: 36ch;
+  margin: 12px auto 18px;
+}
+.ca-ic {
+  font-size: 3rem;
+}
+
+/* ── Star Wall: the mystery card, and the row on the guest's phone ── */
+.upcoming-star {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: #fff;
+  align-items: flex-start;
+  cursor: pointer;
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle at 50% 36%, #8e0b20, #2a0f12 70%);
+}
+.upcoming-star .us-who {
+  position: absolute;
+  inset: 0 0 42%;
+  display: grid;
+  place-items: center;
+  font: 400 6rem/1 var(--cond);
+  color: var(--gold);
+  animation: twinkleBig 2.4s ease-in-out infinite;
+}
+.upcoming-star b {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  margin-top: 8px;
+}
+.upcoming-star .us-tap {
+  font-size: 0.85rem;
+  color: #ffe9c4;
+}
+.star-row-scroll {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 4px 16px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 16px;
+  scrollbar-width: none;
+}
+.star-row-scroll::-webkit-scrollbar {
+  display: none;
+}
+.star-row-scroll .star-card {
+  flex: 0 0 176px;
+  scroll-snap-align: start;
+  padding: 14px;
+}
+.star-row-scroll .star-card h4 {
+  font-size: 1.1rem;
+}
+
 /* ── Hidden surprise: drifting star → spotlight moment ── */
 .surprise-star {
   position: fixed;

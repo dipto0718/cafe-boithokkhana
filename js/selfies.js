@@ -96,16 +96,115 @@ export function galleryHtml(list, { review = false } = {}) {
     .join('');
 }
 
+// ── Star Wall ──────────────────────────────────────────────
+// The café's star guests, then one mystery card: the upcoming star. Tapping it
+// (data-upcoming) opens the front camera straight away — the guest is the star.
+export function starWallHtml(s) {
+  const cards = (s.stars || [])
+    .map(
+      (st) => `<article class="star-card reveal in">
+          ${st.photo ? `<img src="${esc(st.photo)}" alt="${esc(st.name)}" loading="lazy">` : '<div class="placeholder"><span>★</span></div>'}
+          <span class="badge gold" style="align-self:flex-start;margin-bottom:8px">🌟 Star guest${st.date ? ' · ' + esc(st.date) : ''}</span>
+          <h4>${esc(st.name)}</h4>
+          <p>${esc(st.note)}</p>
+        </article>`,
+    )
+    .join('');
+  return `<button type="button" class="star-card upcoming-star" data-upcoming>
+      <span class="us-who" aria-hidden="true">?</span>
+      <span class="badge gold">✨ Upcoming star</span>
+      <b>Who is it?</b>
+      <span class="us-tap">Tap to find out</span>
+    </button>${cards}`;
+}
+
+// ── Camera permission, asked once at the start ─────────────
+// The phone remembers the answer, so the star card can open the camera at once.
+// The camera is switched off again right away; nothing is recorded here.
+const CAM_KEY = 'bk-cam-asked';
+export async function askCameraEarly() {
+  if (!navigator.mediaDevices?.getUserMedia || localStorage.getItem(CAM_KEY)) return;
+  const state = await navigator.permissions?.query({ name: 'camera' }).then((p) => p.state, () => 'prompt');
+  if (state === 'granted' || state === 'denied') return;
+  const sheet = openSheet({
+    cls: 'cam-ask',
+    html: `<div class="center">
+      <div class="ca-ic">📸</div>
+      <h2 class="fv-h flush">One quick thing <i>for the Star Wall</i></h2>
+      <p>May we use your front camera? It opens <b>only when you tap a star</b>. Your photo stays on your phone unless you press Send.</p>
+      <button class="btn primary block lg" data-yes>${icon('camera', 18)} Allow camera</button>
+      <button class="btn ghost block" data-close data-no style="margin-top:6px">Not now</button></div>`,
+  });
+  sheet.el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-no]')) return localStorage.setItem(CAM_KEY, 'later');
+    if (!e.target.closest('[data-yes]')) return;
+    localStorage.setItem(CAM_KEY, 'yes');
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      st.getTracks().forEach((t) => t.stop());
+    } catch {
+      /* said no to the phone's own question: the star card offers "Use a photo" */
+    }
+    sheet.close();
+  });
+}
+
+// ── Filters ────────────────────────────────────────────────
+// The same steps make the live preview (CSS) and the saved photo. Some iPhone
+// browsers have no canvas filters; there the pixels are worked out by hand.
+const FILTERS = [
+  { id: 'none', name: 'Normal', steps: [] },
+  { id: 'gold', name: 'Golden', steps: [['sepia', 0.3], ['saturate', 1.45], ['brightness', 1.06]] },
+  { id: 'kolkata', name: 'Old Kolkata', steps: [['sepia', 0.8], ['contrast', 0.92], ['brightness', 1.04]] },
+  { id: 'film', name: 'B & W', steps: [['saturate', 0], ['contrast', 1.18]] },
+];
+const cssOf = (f) => f.steps.map(([k, v]) => `${k}(${v})`).join(' ') || 'none';
+
+// One 3×4 colour matrix per CSS filter function (numbers from the CSS spec).
+const mix = (a, m) => m.map((row, i) => [...row.map((v, j) => v * a + (i === j ? 1 - a : 0)), 0]);
+const STEP = {
+  sepia: (a) => mix(a, [[0.393, 0.769, 0.189], [0.349, 0.686, 0.168], [0.272, 0.534, 0.131]]),
+  saturate: (s) => mix(1 - s, [[0.213, 0.715, 0.072], [0.213, 0.715, 0.072], [0.213, 0.715, 0.072]]),
+  brightness: (b) => [[b, 0, 0, 0], [0, b, 0, 0], [0, 0, b, 0]],
+  contrast: (c) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? c : 0)).concat(127.5 * (1 - c))),
+};
+function drawFiltered(g, photo, size, f) {
+  if (f.steps.length && 'filter' in g) {
+    g.filter = cssOf(f);
+    g.drawImage(photo, 0, 0);
+    g.filter = 'none';
+    return;
+  }
+  g.drawImage(photo, 0, 0);
+  if (!f.steps.length) return;
+  const img = g.getImageData(0, 0, size, size);
+  const d = img.data; // clamps to 0…255 by itself
+  for (const [k, v] of f.steps) {
+    const [r0, r1, r2, r3, g0, g1, g2, g3, b0, b1, b2, b3] = STEP[k](v).flat();
+    for (let i = 0; i < d.length; i += 4) {
+      const x = d[i];
+      const y = d[i + 1];
+      const z = d[i + 2];
+      d[i] = r0 * x + r1 * y + r2 * z + r3;
+      d[i + 1] = g0 * x + g1 * y + g2 * z + g3;
+      d[i + 2] = b0 * x + b1 * y + b2 * z + b3;
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+
 // ── Selfie camera ──────────────────────────────────────────
 // Opens the front ("selfie") camera, counts down 3-2-1, frames the shot with the
 // Boithok-Khana border and sends it for approval.
 export function openSelfieCamera(s, { defaultName = '' } = {}) {
   let stream = null;
   let shot = '';
+  let raw = null; // the plain square photo; the filter can still be changed
+  let filter = FILTERS[0];
   const sheet = openSheet({
     cls: 'selfie-sheet',
     onClose: () => stream?.getTracks().forEach((t) => t.stop()),
-    html: `<div class="sheet-head"><h2>📸 Strike a pose, star!</h2><button class="icon-btn" data-close aria-label="Close">${icon('x', 18)}</button></div>
+    html: `<div class="sheet-head"><h2 class="fv-h flush">It’s you! <i>strike a pose, star</i></h2><button class="icon-btn" data-close aria-label="Close">${icon('x', 18)}</button></div>
       <div class="cam-stage">
         <video class="cam-video" playsinline autoplay muted></video>
         <img class="cam-photo hidden" alt="Your selfie">
@@ -113,12 +212,14 @@ export function openSelfieCamera(s, { defaultName = '' } = {}) {
         <div class="cam-count hidden"></div>
         <div class="cam-flash"></div>
         <div class="cam-msg hidden"></div>
+        <div class="cam-filters" role="group" aria-label="Photo filters">${FILTERS.map((f, i) => `<button type="button" class="${i ? '' : 'on'}" data-filter="${f.id}" aria-pressed="${!i}"><i style="filter:${cssOf(f)}"></i><span>${f.name}</span></button>`).join('')}</div>
       </div>
       <div class="cam-controls">
         <button class="btn primary lg cam-snap">${icon('camera', 18)} Take selfie</button>
         <label class="btn ghost cam-file">🖼️ Use a photo<input type="file" accept="image/*" capture="user" hidden></label>
       </div>
       <form class="cam-form hidden">
+        <a class="btn block cam-save" download="boithok-khana-star.jpg">⬇ Save to my phone</a>
         <label class="field"><span>Your name</span><input class="input" name="name" maxlength="40" required value="${esc(defaultName)}" autocomplete="given-name"></label>
         <label class="field"><span>A line for the gallery (optional)</span><input class="input" name="caption" maxlength="120" placeholder="Best cha in Netaji Nagar!"></label>
         <label class="switch" style="margin:2px 0 12px"><input type="checkbox" name="consent" required> I’m happy for Boithok-Khana to show this photo in its Upcoming Stars gallery</label>
@@ -139,6 +240,7 @@ export function openSelfieCamera(s, { defaultName = '' } = {}) {
 
   async function startCamera() {
     shot = '';
+    raw = null;
     photo.classList.add('hidden');
     video.classList.remove('hidden');
     el.querySelector('.cam-form').classList.add('hidden');
@@ -159,12 +261,13 @@ export function openSelfieCamera(s, { defaultName = '' } = {}) {
     }
   }
 
-  // Square crop + café frame, drawn onto a canvas → JPEG data URL.
-  function frame(source, sw, sh, mirror) {
-    const size = 900;
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
+  const SIZE = 900;
+  const newCanvas = () => Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+
+  // The middle square of the camera picture (or of a chosen photo).
+  function crop(source, sw, sh, mirror) {
+    const size = SIZE;
+    const c = newCanvas();
     const g = c.getContext('2d');
     const side = Math.min(sw, sh);
     g.save();
@@ -174,6 +277,15 @@ export function openSelfieCamera(s, { defaultName = '' } = {}) {
     }
     g.drawImage(source, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, size, size);
     g.restore();
+    return c;
+  }
+
+  // Photo + filter + café frame → JPEG data URL.
+  function frame() {
+    const size = SIZE;
+    const c = newCanvas();
+    const g = c.getContext('2d');
+    drawFiltered(g, raw, size, filter);
     // red & gold border, bottom band
     g.lineWidth = 26;
     g.strokeStyle = '#C8102E';
@@ -195,17 +307,22 @@ export function openSelfieCamera(s, { defaultName = '' } = {}) {
     return c.toDataURL('image/jpeg', 0.82);
   }
 
-  function showShot(dataUrl) {
-    shot = dataUrl;
+  function develop() {
+    shot = frame();
+    photo.src = shot;
+    el.querySelector('.cam-save').href = shot;
+  }
+
+  function showShot(canvas) {
+    raw = canvas;
+    develop();
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
     video.classList.add('hidden');
-    photo.src = dataUrl;
     photo.classList.remove('hidden');
     msg.classList.add('hidden');
     el.querySelector('.cam-controls').classList.add('hidden');
     el.querySelector('.cam-form').classList.remove('hidden');
-    el.querySelector('.cam-form [name="name"]').focus({ preventScroll: true });
   }
 
   async function countdownAndSnap() {
@@ -226,17 +343,28 @@ export function openSelfieCamera(s, { defaultName = '' } = {}) {
     flash.classList.remove('go');
     void flash.offsetWidth;
     flash.classList.add('go');
-    showShot(frame(video, video.videoWidth, video.videoHeight, true));
+    showShot(crop(video, video.videoWidth, video.videoHeight, true));
     snapBtn.disabled = false;
   }
 
   snapBtn.addEventListener('click', countdownAndSnap);
+  el.querySelector('.cam-filters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    filter = FILTERS.find((f) => f.id === b.dataset.filter);
+    video.style.filter = cssOf(filter);
+    el.querySelectorAll('[data-filter]').forEach((x) => {
+      x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', x === b);
+    });
+    if (raw) develop();
+  });
   el.querySelector('.cam-file input').addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const img = new Image();
     img.onload = () => {
-      showShot(frame(img, img.naturalWidth, img.naturalHeight, false));
+      showShot(crop(img, img.naturalWidth, img.naturalHeight, false));
       URL.revokeObjectURL(img.src);
     };
     img.onerror = () => toast('Could not read that photo', 'error');

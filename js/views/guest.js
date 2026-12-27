@@ -6,7 +6,7 @@ import { esc, icon, money, timeAgo, clockTime } from '../utils.js';
 import { openSheet, toast, confetti, flyTo, beep, hostAvatar, skyline, wordmark, kolkataStrip, startMusic, stopMusic, isMusicOn, musicPref } from '../ui.js';
 import { mountMemory, mountTicTacToe, mountQuiz } from './games.js';
 import { vibeCards, playMedia } from './hub.js';
-import { openSelfieCamera } from '../selfies.js';
+import { openSelfieCamera, starWallHtml, askCameraEarly } from '../selfies.js';
 import { inStock } from '../inventory.js';
 import { playPrep, stopPrep, dropOnDish, choicePic } from '../prep3d.js';
 import { artSvg, artTile, artBare, floatsHtml, driftHtml, ghostWord, lookOf, lookStyle, punchOf } from '../art.js';
@@ -1047,6 +1047,8 @@ export function mountGuest(root, { tableId, token }) {
         <form id="pts-check" class="row gap" style="margin-top:12px"><input class="input grow" name="phone" inputmode="tel" placeholder="Check balance: mobile no." maxlength="14"><button class="btn dark sm" type="submit">Check</button></form>
         <div class="tiny" id="pts-out" style="margin-top:6px">Try 9800000000 for a demo member.</div>
       </div>
+      <h3 class="fv-h">Star Wall <i>famous faces at our tables</i></h3>
+      <div class="star-row-scroll">${starWallHtml(s)}</div>
       <h3 class="fv-h">Play while you wait <i>loser buys the cha</i></h3>
       <div class="seg game-tabs">${[['memory', '🧠 Memory'], ['ttt', '☕ Tic-tac'], ['quiz', '❓ Quiz']].map(([k, l]) => `<button class="${ui.game === k ? 'active' : ''}" data-game="${k}">${l}</button>`).join('')}</div>
       <div class="card" id="game"></div>
@@ -1055,6 +1057,11 @@ export function mountGuest(root, { tableId, token }) {
       <div class="vibe-grid">${vibeCards(s, { showAsk: s.settings.showUnconfirmed })}</div>`;
     mountGame(body);
     renderBoard(s, c);
+    // the upcoming star is the guest: straight to the front camera
+    body.querySelector('[data-upcoming]').addEventListener('click', () => {
+      sessionStorage.setItem('bk-star-done', '1');
+      openSelfieCamera(store.state, { defaultName: c.mine?.name || '' });
+    });
     body.querySelector('#pts-check').addEventListener('submit', (e) => {
       e.preventDefault();
       const key = String(new FormData(e.target).get('phone')).replace(/\D/g, '').slice(-10);
@@ -1397,7 +1404,10 @@ export function mountGuest(root, { tableId, token }) {
       syncMusicBtn();
       clearTimeout(startTyping);
       intro.classList.add('leave');
-      setTimeout(() => intro.remove(), 800);
+      setTimeout(() => {
+        intro.remove();
+        if (app.isConnected) askCameraEarly();
+      }, 800);
     });
   }
 
