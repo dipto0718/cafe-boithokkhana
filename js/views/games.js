@@ -65,7 +65,7 @@ export function mountMemory(el) {
   reset();
 }
 
-export function mountTicTacToe(el) {
+export function mountTicTacToe(el, opts = {}) {
   let board, over, msg;
   const lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const winner = (b) => {
@@ -118,6 +118,7 @@ export function mountTicTacToe(el) {
       if (w.p === 'X') confetti(60);
     }
     draw();
+    if (w) opts.onEnd?.(w.p);
   });
   reset();
 }
@@ -136,7 +137,7 @@ const QUIZ = [
 export function mountQuiz(el, opts = {}) {
   let order, idx, score, answered;
   const reset = () => {
-    order = shuffle(QUIZ).slice(0, 5);
+    order = shuffle(QUIZ).slice(0, opts.count || 5);
     idx = 0;
     score = 0;
     answered = false;
@@ -144,10 +145,10 @@ export function mountQuiz(el, opts = {}) {
   };
   const draw = () => {
     if (idx >= order.length) {
-      el.innerHTML = `<div class="center"><div style="font-size:3rem">${score >= 4 ? '🏆' : score >= 2 ? '👏' : '☕'}</div>
-        <h3>You scored ${score}/${order.length}</h3><p class="muted">${score >= 4 ? 'A true Kolkata adda champion!' : 'Another cup and try again?'}</p>
+      el.innerHTML = `<div class="center"><div style="font-size:3rem">${score >= order.length - 1 ? '🏆' : score >= 2 ? '👏' : '☕'}</div>
+        <h3>You scored ${score}/${order.length}</h3><p class="muted">${score >= order.length - 1 ? 'A true Kolkata adda champion!' : 'Another cup and try again?'}</p>
         <button class="btn primary" data-quiz-reset>Play again</button></div>`;
-      if (score >= 4) confetti(70);
+      if (score >= order.length - 1) confetti(70);
       opts.onFinish?.(score);
       return;
     }

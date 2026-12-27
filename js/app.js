@@ -4,6 +4,7 @@
 //   #/waiter           waiter floor
 //   #/kitchen          kitchen display
 //   #/admin[/section]  manager
+//   #/game             Cafe Owner Simulator (loaded only when opened)
 import { initStore, store } from './store.js';
 import { parseHash, fmtElapsed } from './utils.js';
 import { closeAllSheets } from './ui.js';
@@ -42,11 +43,42 @@ function route() {
     // Manager screens are behind a PIN.
     view = managerSession() ? mountAdmin(root, sub) : mountManagerLogin(root, route);
     document.title = 'Manager · Cafe Boithok-Khana';
+  } else if (page === 'game') {
+    view = mountLater(root);
+    document.title = 'Cafe Owner Simulator · Cafe Boithok-Khana';
   } else {
     view = mountHub(root);
     document.title = 'Cafe Boithok-Khana · Your second home';
   }
   view.update(store.state);
+}
+
+// The game has its own code and styles; other screens never download them.
+function mountLater(el) {
+  let game = null;
+  let gone = false;
+  el.innerHTML = '<div class="boot"><p>Opening the shutters…</p></div>';
+  const css = new Promise((ok, fail) => {
+    if (document.querySelector('link[data-game]')) return ok();
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/game.css', onload: ok, onerror: () => (link.remove(), fail(new Error('css/game.css'))) });
+    link.dataset.game = '';
+    document.head.append(link);
+  });
+  Promise.all([import('./views/game.js'), css])
+    .then(([m]) => {
+      if (!gone) game = m.mountGame(el);
+    })
+    .catch((err) => {
+      console.error(err);
+      if (!gone) el.innerHTML = '<div class="boot"><p>The game could not load. Check your internet and reload.</p></div>';
+    });
+  return {
+    update() {},
+    unmount() {
+      gone = true;
+      game?.unmount();
+    },
+  };
 }
 
 function tick() {

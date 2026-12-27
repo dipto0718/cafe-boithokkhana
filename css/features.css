@@ -811,3 +811,64 @@
     opacity: 0;
   }
 }
+
+/* Home page: the way into the owner game (#/game) */
+.game-door {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 0 22px 0 14px;
+  min-height: 118px;
+  border-radius: 22px;
+  background: #a3292b;
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+}
+.game-door img {
+  align-self: flex-end;
+  width: 92px;
+  height: 108px;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.game-door img + img {
+  margin-left: -34px;
+}
+.game-door span {
+  flex: 1;
+  padding: 14px 0;
+}
+.game-door b {
+  display: block;
+  font: 400 1.6rem / 1.1 'Anton', sans-serif;
+}
+.game-door em {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: #ffd65a;
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 800;
+}
+@media (max-width: 560px) {
+  .game-door {
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+  }
+  .game-door span {
+    flex: 1 1 140px;
+    padding-bottom: 0;
+  }
+  .game-door img {
+    width: 76px;
+  }
+  .game-door em {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}

@@ -143,6 +143,12 @@ export function mountHub(root) {
         </a>
       </div>
 
+      <a class="game-door reveal" href="#/game">
+        <img src="assets/people/p-flex.webp" alt="" loading="lazy"><img src="assets/people/t-cup.webp" alt="" loading="lazy">
+        <span><b>Cafe Owner Simulator</b>Run Boithok-Khana for a day, as Promith or as Tiyasha.</span>
+        <em>Play ${icon('back', 16, 'flip')}</em>
+      </a>
+
       <h3 class="reveal" id="tables" style="margin:44px 0 6px;text-align:center">Scan a table</h3>
       <p class="muted center reveal small">Scan with your phone camera, or click a card to open that table as a guest in a new tab.</p>
       <div class="qr-strip reveal" id="hub-qr" style="margin-top:16px"></div>

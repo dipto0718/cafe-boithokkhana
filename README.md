@@ -38,6 +38,22 @@ For extra security, switch on **waiter approval** (waiter screen switch or Manag
 4. **3 wrong codes** → that phone is blocked for the table
 5. The code **dies when the bill is paid**; the manager can **rotate a table’s QR** any time
 
+## 🎮 Cafe Owner Simulator
+
+A small game about running Boithok-Khana for a day, at **`#/game`** (there is a door to it on the home page too).
+Tap a table to take the order, pick up the food when it is ready, serve it, take the bill. Works with touch, mouse and keyboard.
+
+| Owner | How the day feels |
+| --- | --- |
+| **Promith** | A fast day: guests can walk out. He has an energy bar, and when it is low he rests at a table, but only for a short time. The rest of him is a surprise. |
+| **Tiyasha** | No stress: nobody walks out. Same cafe, plus one job that never stops: keep an eye on Promith, and end the adda when it gets too long. |
+
+### ▶ [Play it now](https://dipto0718.github.io/cafe-boithokkhana/#/game)
+
+Try it on your computer: run `npm start` and open **http://localhost:3000/#/game**. Progress is saved in the browser.
+
+The rules are in `js/game/sim.js` (no screen code), what people say in `js/game/lines.js`, the table games in `js/game/minis.js`.
+
 ## 📸 Screens
 
 | Welcome | Favourites | Menu cards |
@@ -126,7 +142,9 @@ js/store.js         state + sync (server SSE or localStorage)
 js/actions.js       sessions, codes, orders, calls, billing
 js/data.js          menu, tables & demo data
 js/ui.js            sheets, toasts, confetti, QR, 3D owners
-js/views/           hub · guest · waiter · kitchen · admin · games
+js/views/           hub · guest · waiter · kitchen · admin · games · game
+js/game/            Cafe Owner Simulator: rules, lines, table games
+css/game.css        its look (loaded only on #/game)
 ```
 
 ## 🛣️ Going to production
